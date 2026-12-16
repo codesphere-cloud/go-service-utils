@@ -1,0 +1,23 @@
+name: review-policy
+
+# Required for merging instead of approvals: every PR needs the agent:review-pipeline
+# label, and PRs by AI agents also need a human approval.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+concurrency:
+  group: review-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  pull-requests: read
+
+jobs:
+  review-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: codesphere-cloud/gh-actions/review-policy@81e89fc067b52346794197eed487fd13004d7174 # v0.8.0
